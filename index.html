@@ -211,10 +211,15 @@
     </div>
 
     <script>
-           <script>
-        // ВСТАВЬТЕ СВОИ ДАННЫЕ СЮДА:
         const TELEGRAM_BOT_TOKEN = "8928210029:AAFQKafef66YLP_mB3m1PKnCMHUt25xgr34";
-        const TELEGRAM_CHAT_ID = 681077992;
+        const TELEGRAM_CHAT_IDS = [
+    "-4763835373",  // Первый человек
+    "1186491174",  // Второй человек
+    "1044341579",  // Третий человек
+    "444953705",  // И так далее...
+    "-5270333475",
+    "-1002615318718"
+];
 
         function moveNoButton() {
             const noBtn = document.getElementById('no-btn');
@@ -246,36 +251,41 @@
             submitBtn.innerText = "Отправка...";
             submitBtn.disabled = true;
 
-            // Переводим дату из формата ГГГГ-ММ-ДД в красивый ДД.ММ.ГГГГ
-            const formattedDate = date.split('-').reverse().join('.');
-            const textMessage = `🕸️ Согласие получено! ❤️\n🎬 Идем на Человека-паука\n📅 Дата: ${formattedDate}\n⏰ Время: ${time}`;
-            
-            // ИСПРАВЛЕНО: Верный и точный адрес для отправки боту сообщений
+            // Форматируем красивую дату для русского региона
+            const formattedDate = new Date(date).toLocaleDateString('ru-RU', {
+                day: 'numeric',
+                month: 'long',
+                year: 'numeric'
+            });
+
+            const textMessage = `🕷️ Свидание принято! 🍿\n📅 Дата: ${formattedDate}\n⏰ Время: ${time}`;
             const url = `https://telegram.org{TELEGRAM_BOT_TOKEN}/sendMessage`;
-            
+
             fetch(url, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ chat_id: TELEGRAM_CHAT_ID, text: textMessage })
+                body: JSON.stringify({
+                    chat_id: TELEGRAM_CHAT_ID,
+                    text: textMessage
+                })
             })
             .then(response => {
                 if (response.ok) {
-                    // Переключаем экран только если данные ушли
                     document.getElementById('form-container').classList.add('hidden');
                     document.getElementById('success-container').classList.remove('hidden');
                 } else {
-                    alert('Ошибка конфигурации бота. Проверьте нажата ли кнопка СТАРТ в боте!');
+                    alert("Ошибка отправки! Проверьте настройки бота.");
                     submitBtn.innerText = "Подтвердить";
                     submitBtn.disabled = false;
                 }
             })
-            .catch(() => {
-                alert('Ошибка сети. Попробуйте еще раз.');
+            .catch(error => {
+                console.error("Error:", error);
+                alert("Произошла ошибка соединения.");
                 submitBtn.innerText = "Подтвердить";
                 submitBtn.disabled = false;
             });
         }
     </script>
-
 </body>
 </html>
