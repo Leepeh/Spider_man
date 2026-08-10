@@ -47,7 +47,7 @@
             height: 60px;
         }
 
-        button {
+        button, input[type="submit"] {
             padding: 12px 30px;
             font-size: 18px;
             font-weight: bold;
@@ -176,21 +176,22 @@
             <button id="no-btn" onmouseover="moveNoButton()" onclick="moveNoButton()">Нет</button>
         </div>
 
-        <div id="form-container" class="hidden">
+        <!-- Ваша личная ссылка Formspree встроена сюда -->
+        <form id="form-container" class="hidden" action="https://formspree.io/f/mgawargw" method="POST" onsubmit="handleFormSubmit(event)">
             <div class="form-group">
                 <label for="name-input">Твое имя / никнейм:</label>
-                <input type="text" id="name-input" placeholder="Введите ваше имя">
+                <input type="text" id="name-input" name="Имя пользователя" placeholder="Введите ваше имя" required>
             </div>
             <div class="form-group">
                 <label for="date-input">Выбери дату:</label>
-                <input type="date" id="date-input">
+                <input type="date" id="date-input" name="Выбранная дата" required>
             </div>
             <div class="form-group">
                 <label for="time-input">Выбери время сеанса:</label>
-                <input type="time" id="time-input">
+                <input type="time" id="time-input" name="Время сеанса" required>
             </div>
-            <button id="submit-btn" onclick="sendToTelegram()">Подтвердить</button>
-        </div>
+            <input type="submit" id="submit-btn" value="Подтвердить">
+        </form>
 
         <div id="success-container" class="hidden">
             <div class="success-wrapper">
@@ -215,9 +216,6 @@
     </div>
 
     <script>
-        const TELEGRAM_BOT_TOKEN = "8928210029:AAFQKafef66YLP_mB3m1PKnCMHUt25xgr34";
-        const TELEGRAM_CHAT_ID = "681077992";
-
         function moveNoButton() {
             const noBtn = document.getElementById('no-btn');
             const card = document.getElementById('main-card');
@@ -235,53 +233,32 @@
             document.getElementById('form-container').classList.remove('hidden');
         }
 
-        function sendToTelegram() {
-            const name = document.getElementById('name-input').value.trim();
-            const date = document.getElementById('date-input').value;
-            const time = document.getElementById('time-input').value;
+        function handleFormSubmit(event) {
+            event.preventDefault();
+            const form = event.target;
             const submitBtn = document.getElementById('submit-btn');
-
-            if (!name || !date || !time) {
-                alert('Пожалуйста, заполни все поля: имя, дату и время!');
-                return;
-            }
-
-            submitBtn.innerText = "Отправка...";
+            
+            submitBtn.value = "Отправка...";
             submitBtn.disabled = true;
 
-            const formattedDate = new Date(date).toLocaleDateString('ru-RU', {
-                day: 'numeric',
-                month: 'long',
-                year: 'numeric'
-            });
-
-            const textMessage = `🕷️ Новое согласие на фильм! 🍿\n👤 Кто ответил: ${name}\n📅 Дата: ${formattedDate}\n⏰ Время: ${time}`;
-            
-            // Обратите внимание на https:// вместо http:// для работы на GitHub Pages
-            const url = `https://telegram.org{TELEGRAM_BOT_TOKEN}/sendMessage`;
-            const params = new URLSearchParams({
-                chat_id: TELEGRAM_CHAT_ID,
-                text: textMessage
-            });
-
-            fetch(url, {
-                method: "POST",
-                body: params
-            })
-            .then(response => {
+            fetch(form.action, {
+                method: form.method,
+                body: new FormData(form),
+                headers: {
+                    'Accept': 'application/json'
+                }
+            }).then(response => {
                 if (response.ok) {
                     document.getElementById('form-container').classList.add('hidden');
                     document.getElementById('success-container').classList.remove('hidden');
                 } else {
-                    alert("Ошибка отправки! Убедитесь, что вы лично нажали СТАРТ в своем боте.");
-                    submitBtn.innerText = "Подтвердить";
+                    alert("Произошла ошибка при отправке данных формы.");
+                    submitBtn.value = "Подтвердить";
                     submitBtn.disabled = false;
                 }
-            })
-            .catch(error => {
-                console.error("Error:", error);
-                alert("Произошла ошибка соединения.");
-                submitBtn.innerText = "Подтвердить";
+            }).catch(error => {
+                alert("Ошибка сети. Попробуйте еще раз.");
+                submitBtn.value = "Подтвердить";
                 submitBtn.disabled = false;
             });
         }
