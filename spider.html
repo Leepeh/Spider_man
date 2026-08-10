@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Приглашение в кино! 🕷️</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, rgba(179, 0, 0, 0.85), rgba(0, 26, 102, 0.85)), 
+                        url('https://unsplash.com') no-repeat right center;
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            font-family: 'Arial', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+            color: white;
+            text-align: center;
+        }
+
+        .card {
+            background: rgba(0, 0, 0, 0.85);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            max-width: 400px;
+            width: 90%;
+            position: relative;
+            border: 2px solid #ff4d4d;
+            z-index: 2;
+        }
+
+        h1 {
+            font-size: 24px;
+            margin-bottom: 20px;
+            color: #ffcccc;
+        }
+
+        .btn-group {
+            margin-top: 30px;
+            position: relative;
+            height: 60px;
+        }
+
+        button {
+            padding: 12px 30px;
+            font-size: 18px;
+            font-weight: bold;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        #yes-btn {
+            background-color: #2ecc71;
+            color: white;
+            position: absolute;
+            left: 20%;
+            transform: translateX(-50%);
+        }
+
+        #no-btn {
+            background-color: #e74c3c;
+            color: white;
+            position: absolute;
+            right: 20%;
+            transform: translateX(50%);
+            z-index: 10;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .form-group {
+            margin: 15px 0;
+            text-align: left;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 14px;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px;
+            border-radius: 8px;
+            border: none;
+            box-sizing: border-box;
+            font-size: 16px;
+            background: #fff;
+            color: #000;
+        }
+
+        #submit-btn {
+            background-color: #3498db;
+            color: white;
+            width: 100%;
+            margin-top: 15px;
+        }
+
+        .success-wrapper {
+            position: relative;
+            padding: 60px 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 200px;
+        }
+
+        .web-heart-svg {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 280px;
+            height: 280px;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .web-line {
+            stroke: rgba(255, 255, 255, 0.65);
+            stroke-width: 1.5;
+            stroke-dasharray: 1000;
+            stroke-dashoffset: 1000;
+            animation: drawWeb 3s forwards ease-in-out;
+        }
+
+        .delay-1 { animation-delay: 0.2s; }
+        .delay-2 { animation-delay: 0.5s; }
+        .delay-3 { animation-delay: 0.9s; }
+
+        @keyframes drawWeb {
+            to {
+                stroke-dashoffset: 0;
+            }
+        }
+
+        .success-content {
+            position: relative;
+            z-index: 3;
+        }
+
+        .success-title {
+            font-size: 32px;
+            color: #ff4d4d;
+            margin: 0 0 10px 0;
+            text-shadow: 0 0 15px rgba(255,77,77,0.8);
+        }
+
+        .success-text {
+            font-size: 20px;
+            font-weight: bold;
+            margin: 0;
+            text-shadow: 0 2px 8px rgba(0,0,0,1);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="card" id="main-card">
+        <h1>Пойдешь со мной в кино на «Человека-паука»? 🕷️🍿</h1>
+        
+        <div class="btn-group" id="buttons-container">
+            <button id="yes-btn" onclick="sayYes()">Да!</button>
+            <button id="no-btn" onmouseover="moveNoButton()" onclick="moveNoButton()">Нет</button>
+        </div>
+
+        <div id="form-container" class="hidden">
+            <div class="form-group">
+                <label for="date-input">Выбери дату:</label>
+                <input type="date" id="date-input">
+            </div>
+            <div class="form-group">
+                <label for="time-input">Выбери время сеанса:</label>
+                <input type="time" id="time-input">
+            </div>
+            <button id="submit-btn" onclick="sendToTelegram()">Подтвердить</button>
+        </div>
+
+        <div id="success-container" class="hidden">
+            <div class="success-wrapper">
+                <svg class="web-heart-svg" viewBox="0 0 100 100">
+                    <path class="web-line" d="M50,88 L38,77 C18,59 5,47 5,30 C5,17 15,7 28,7 C35,7 42,10 47,16 L50,19 L53,16 C58,10 65,7 72,7 C85,7 95,17 95,30 C95,47 82,59 62,77 Z" fill="none" />
+                    <path class="web-line delay-1" d="M50,75 L41,67 C25,52 15,42 15,30 C15,21 21,15 30,15 C35,15 41,18 45,23 L50,28 L55,23 C59,18 65,15 70,15 C79,15 85,21 85,30 C85,42 75,52 59,67 Z" fill="none" />
+                    <path class="web-line delay-2" d="M50,60 L45,55 C35,46 30,39 30,32 C30,27 34,23 39,23 C42,23 46,25 48,28 L50,30 L52,28 C54,25 58,23 61,23 C66,23 70,27 70,32 C70,39 65,46 55,55 Z" fill="none" fill="rgba(255, 77, 77, 0.1)" />
+                    <line class="web-line delay-2" x1="50" y1="40" x2="50" y2="7" />
+                    <line class="web-line delay-2" x1="50" y1="40" x2="50" y2="88" />
+                    <line class="web-line delay-3" x1="50" y1="40" x2="5" y2="30" />
+                    <line class="web-line delay-3" x1="50" y1="40" x2="95" y2="30" />
+                    <line class="web-line delay-3" x1="50" y1="40" x2="20" y2="70" />
+                    <line class="web-line delay-3" x1="50" y1="40" x2="80" y2="70" />
+                </svg>
+
+                <div class="success-content">
+                    <h2 class="success-title">Ура! 😎</h2>
+                    <p id="info-text" class="success-text">Безумно жду нашей встречи</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ВСТАВЬТЕ СВОИ ДАННЫЕ СЮДА:
+        const TELEGRAM_BOT_TOKEN = "8928210029:AAFQKafef66YLP_mB3m1PKnCMHUt25xgr34";
+        const TELEGRAM_CHAT_ID = "681077992";
+
+        function moveNoButton() {
+            const noBtn = document.getElementById('no-btn');
+            const card = document.getElementById('main-card');
+            const maxX = card.clientWidth - noBtn.offsetWidth - 20;
+            const maxY = card.clientHeight - noBtn.offsetHeight - 25;
+            const randomX = Math.floor(Math.random() * maxX);
+            const randomY = Math.floor(Math.random() * maxY);
+            noBtn.style.position = 'absolute';
+            noBtn.style.left = randomX + 'px';
+            noBtn.style.top = randomY + 'px';
+        }
+
+        function sayYes() {
+            document.getElementById('buttons-container').classList.add('hidden');
+            document.getElementById('form-container').classList.remove('hidden');
+        }
+
+        function sendToTelegram() {
+            const date = document.getElementById('date-input').value;
+            const time = document.getElementById('time-input').value;
+            const submitBtn = document.getElementById('submit-btn');
+
+            if (!date || !time) {
+                alert('Пожалуйста, выбери и дату, и время!');
+                return;
+            }
+
+            submitBtn.innerText = "Отправка...";
+            submitBtn.disabled = true;
+
+            const textMessage = `🕸️ Согласие получено! ❤️\n🎬 Идем на Человека-паука\n📅 Дата: ${date}\n⏰ Время: ${time}`;
+            const url = `https://telegram.org{TELEGRAM_BOT_TOKEN}/sendMessage`;
+            
+            fetch(url, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ chat_id: TELEGRAM_CHAT_ID, text: textMessage })
+            })
+            .then(() => {
+                document.getElementById('form-container').classList.add('hidden');
+                document.getElementById('success-container').classList.remove('hidden');
+            })
+            .catch(() => {
+                // Подстраховка: если сеть сбойнула, экран всё равно переключится
+                document.getElementById('form-container').classList.add('hidden');
+                document.getElementById('success-container').classList.remove('hidden');
+            });
+        }
+    </script>
+</body>
+</html>
