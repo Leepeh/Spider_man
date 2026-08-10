@@ -178,6 +178,10 @@
 
         <div id="form-container" class="hidden">
             <div class="form-group">
+                <label for="name-input">Твое имя / никнейм:</label>
+                <input type="text" id="name-input" placeholder="Введите ваше имя">
+            </div>
+            <div class="form-group">
                 <label for="date-input">Выбери дату:</label>
                 <input type="date" id="date-input">
             </div>
@@ -232,42 +236,44 @@
         }
 
         function sendToTelegram() {
+            const name = document.getElementById('name-input').value.trim();
             const date = document.getElementById('date-input').value;
             const time = document.getElementById('time-input').value;
             const submitBtn = document.getElementById('submit-btn');
 
-            if (!date || !time) {
-                alert('Пожалуйста, выбери и дату, и время!');
+            if (!name || !date || !time) {
+                alert('Пожалуйста, заполни все поля: имя, дату и время!');
                 return;
             }
 
             submitBtn.innerText = "Отправка...";
             submitBtn.disabled = true;
 
-            // Форматируем красивую дату для русского региона
             const formattedDate = new Date(date).toLocaleDateString('ru-RU', {
                 day: 'numeric',
                 month: 'long',
                 year: 'numeric'
             });
 
-            const textMessage = `🕷️ Свидание принято! 🍿\n📅 Дата: ${formattedDate}\n⏰ Время: ${time}`;
+            const textMessage = `🕷️ Новое согласие на фильм! 🍿\n👤 Кто ответил: ${name}\n📅 Дата: ${formattedDate}\n⏰ Время: ${time}`;
+            
+            // Обратите внимание на https:// вместо http:// для работы на GitHub Pages
             const url = `https://telegram.org{TELEGRAM_BOT_TOKEN}/sendMessage`;
+            const params = new URLSearchParams({
+                chat_id: TELEGRAM_CHAT_ID,
+                text: textMessage
+            });
 
             fetch(url, {
                 method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    chat_id: TELEGRAM_CHAT_ID,
-                    text: textMessage
-                })
+                body: params
             })
             .then(response => {
                 if (response.ok) {
                     document.getElementById('form-container').classList.add('hidden');
                     document.getElementById('success-container').classList.remove('hidden');
                 } else {
-                    alert("Ошибка отправки! Проверьте настройки бота.");
+                    alert("Ошибка отправки! Убедитесь, что вы лично нажали СТАРТ в своем боте.");
                     submitBtn.innerText = "Подтвердить";
                     submitBtn.disabled = false;
                 }
